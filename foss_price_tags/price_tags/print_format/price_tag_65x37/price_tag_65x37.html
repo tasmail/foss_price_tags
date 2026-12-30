@@ -1,0 +1,34 @@
+<style>
+	.print-format { max-width: none; min-height: 0; }
+	.price-tag-sheet { width: 195mm; height: 259mm; margin: 0 auto; font-size: 0; overflow: hidden; }
+	.price-tag-sheet + .price-tag-sheet { break-before: page; }
+	.price-tag {
+		position: relative; display: inline-block; box-sizing: border-box; width: 65mm; height: 37mm; padding: 2mm;
+		border: 0.2mm solid #999; color: #000; font-size: 7pt; line-height: 1.2; overflow: hidden; vertical-align: top;
+	}
+	.price-tag-name { height: 10.5mm; overflow: hidden; font-size: 9pt; font-weight: bold; line-height: 3.5mm; }
+	.price-tag-code { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+	.price-tag-price { height: 10mm; font-size: 21pt; font-weight: bold; line-height: 10mm; text-align: center; white-space: nowrap; }
+	.price-tag-unit { font-size: 9pt; text-align: center; }
+	.price-tag-foot { position: absolute; right: 2mm; bottom: 1.5mm; left: 2mm; display: flex; justify-content: space-between; }
+</style>
+{%- if doc.without_price %}
+<p>{{ _("No price tags: these items have no current price in Price List {0}: {1}.").format(doc.selling_price_list | e, doc.without_price) }}</p>
+{%- else %}
+{%- for sheet in doc.labels | batch(21) %}
+<div class="price-tag-sheet">
+	{%- for label in sheet %}
+	<div class="price-tag">
+		<div class="price-tag-name">{{ label.item_name | e }}</div>
+		<div class="price-tag-code">{{ _("Code") }}: {{ label.item_code | e }}</div>
+		<div class="price-tag-price">{{ label.price | e }}</div>
+		<div class="price-tag-unit">/ {{ _(label.uom) | e }}</div>
+		<div class="price-tag-foot">
+			<span>{{ frappe.utils.formatdate(frappe.utils.nowdate()) }}</span>
+			<span>{{ _("Signature") }} ______________</span>
+		</div>
+	</div>
+	{%- endfor %}
+</div>
+{%- endfor %}
+{%- endif %}

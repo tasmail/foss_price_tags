@@ -1,0 +1,22 @@
+<style>
+	.print-format { max-width: none; min-height: 0; }
+	.item-label {
+		box-sizing: border-box; width: 58mm; height: 40mm; margin: 0 auto; padding: 1.5mm 2mm; overflow: hidden;
+		color: #000; font-size: 7pt; line-height: 3mm; text-align: center;
+	}
+	.item-label + .item-label { break-before: page; }
+	.item-label-name { height: 7mm; overflow: hidden; font-size: 8pt; font-weight: bold; line-height: 3.5mm; }
+	.item-label-code { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+	.item-label-price { height: 8mm; font-size: 16pt; font-weight: bold; line-height: 8mm; white-space: nowrap; }
+	.item-label svg { width: 54mm; height: 18mm; }
+</style>
+{%- for label in doc.labels %}
+<div class="item-label">
+	<div class="item-label-name">{{ label.item_name | e }}</div>
+	<div class="item-label-code">{{ label.item_code | e }}</div>
+	<div class="item-label-price">{{ (label.price or "") | e }}</div>
+	{%- if label.barcode_format %}
+	<svg data-barcode-value="{{ label.barcode | e }}" data-options='{"format": "{{ label.barcode_format }}"}'></svg>
+	{%- endif %}
+</div>
+{%- endfor %}
