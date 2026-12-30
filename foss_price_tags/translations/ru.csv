@@ -1,0 +1,29 @@
+Price Tags and Markup,Ценники и наценка
+Price Tags,Ценники
+Label Print,Печать этикеток
+Label Print Item,Товар для печати этикеток
+Price Tag 65x37,Ценник 65x37
+Label 58x40,Этикетка 58x40
+Print Labels,Напечатать этикетки
+Prices are stored,Цены хранятся
+With VAT,С НДС
+Without VAT,Без НДС
+"For price tags and the markup of Item Groups; while empty, no price is printed or changed. With VAT: a tag shows the price as it is; sales from this list need a tax template with the tax included in the rate. Without VAT: a tag shows the price plus the VAT of the item. A seller who does not pay VAT chooses With VAT.","Для ценников и наценки групп товаров; пока поле пустое, ни одна цена не печатается и не меняется. С НДС: ценник показывает цену как есть; для продаж по этому прайс-листу нужен шаблон налогов, где налог включён в цену. Без НДС: ценник показывает цену плюс НДС товара. Продавец, который не платит НДС, выбирает «С НДС»."
+"Markup, %","Наценка, %"
+"On a receipt of goods, the price in the default selling price list becomes the purchase cost plus this markup. Empty or 0: the prices of this group are not changed. If the price list holds prices with VAT, the markup must cover VAT too: 30% on top and then 20% of VAT are 56%.","При поступлении товара цена в основном прайс-листе продаж становится закупочной себестоимостью плюс эта наценка. Пусто или 0: цены этой группы не меняются. Если в прайс-листе цены с НДС, наценка должна покрывать и НДС: 30% сверху, а затем 20% НДС - это 56%."
+Choose a selling price list.,Выберите прайс-лист продаж.
+Choose in Price List {0} whether its prices are stored with VAT or without VAT.,"Выберите в прайс-листе {0}, как хранятся его цены: с НДС или без НДС."
+"The VAT of these items is not known: {0}. Give the items or their Item Group an Item Tax Template with one rate, or make a Sales Taxes and Charges Template with the tax on top of the net total the default one of {1}.","НДС этих товаров неизвестен: {0}. Укажите для товаров или их группы шаблон налога с одной ставкой либо сделайте основным для {1} шаблон налогов и сборов с продаж, где налог начисляется сверху на сумму без налога."
+No price tags: these items have no current price in Price List {0}: {1}.,Ценники не напечатаны: в прайс-листе {0} нет действующей цены для этих товаров: {1}.
+The quantity of labels must be at least 1 in every row.,Количество этикеток в каждой строке должно быть не меньше 1.
+One document prints at most {0} labels.,Один документ печатает не больше {0} этикеток.
+Labels cannot be made from {0}.,Из документа «{0}» нельзя создать этикетки.
+There is nothing to print a label for.,Нет товаров для печати этикеток.
+Selling prices,Цены продажи
+Selling prices changed: {0}.,Изменено цен продажи: {0}.
+Selling prices were not changed,Цены продажи не изменены
+"These items also have a price for another unit or from a later date, it was not changed: {0}.","У этих товаров есть также цена для другой единицы измерения или с более поздней даты, она не изменена: {0}."
+The price was not changed:,Цена не изменена:
+There is no default price list in Selling Settings.,В настройках продаж нет основного прайс-листа.
+Price List {0} is disabled.,Прайс-лист {0} отключён.
+The currency of Price List {0} is not the currency of the company.,Валюта прайс-листа {0} не совпадает с валютой компании.

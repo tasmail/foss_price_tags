@@ -1,0 +1,29 @@
+Price Tags and Markup,Preisschilder und Aufschlag
+Price Tags,Preisschilder
+Label Print,Etikettendruck
+Label Print Item,Artikel für den Etikettendruck
+Price Tag 65x37,Preisschild 65x37
+Label 58x40,Etikett 58x40
+Print Labels,Etiketten drucken
+Prices are stored,Preise werden gespeichert
+With VAT,Mit MwSt.
+Without VAT,Ohne MwSt.
+"For price tags and the markup of Item Groups; while empty, no price is printed or changed. With VAT: a tag shows the price as it is; sales from this list need a tax template with the tax included in the rate. Without VAT: a tag shows the price plus the VAT of the item. A seller who does not pay VAT chooses With VAT.","Für Preisschilder und den Aufschlag der Artikelgruppen; solange das Feld leer ist, wird kein Preis gedruckt oder geändert. Mit MwSt.: Das Preisschild zeigt den Preis unverändert; Verkäufe mit dieser Preisliste brauchen eine Steuervorlage, bei der die Steuer im Preis enthalten ist. Ohne MwSt.: Das Preisschild zeigt den Preis zuzüglich der MwSt. des Artikels. Ein Verkäufer ohne MwSt.-Pflicht wählt „Mit MwSt.“."
+"Markup, %","Aufschlag, %"
+"On a receipt of goods, the price in the default selling price list becomes the purchase cost plus this markup. Empty or 0: the prices of this group are not changed. If the price list holds prices with VAT, the markup must cover VAT too: 30% on top and then 20% of VAT are 56%.","Beim Wareneingang wird der Preis in der Standard-Verkaufspreisliste zum Einstandspreis plus diesem Aufschlag. Leer oder 0: Die Preise dieser Gruppe werden nicht geändert. Enthält die Preisliste Preise mit MwSt., muss der Aufschlag auch die MwSt. abdecken: 30% Aufschlag und danach 20% MwSt. sind 56%."
+Choose a selling price list.,Wählen Sie eine Verkaufspreisliste.
+Choose in Price List {0} whether its prices are stored with VAT or without VAT.,"Wählen Sie in der Preisliste {0}, ob ihre Preise mit oder ohne MwSt. gespeichert sind."
+"The VAT of these items is not known: {0}. Give the items or their Item Group an Item Tax Template with one rate, or make a Sales Taxes and Charges Template with the tax on top of the net total the default one of {1}.","Die MwSt. dieser Artikel ist nicht bekannt: {0}. Geben Sie den Artikeln oder ihrer Artikelgruppe eine Artikelsteuervorlage mit einem einzigen Satz, oder machen Sie eine Vorlage für Verkaufssteuern und -abgaben, bei der die Steuer auf den Nettobetrag aufgeschlagen wird, zum Standard von {1}."
+No price tags: these items have no current price in Price List {0}: {1}.,Keine Preisschilder: Diese Artikel haben keinen gültigen Preis in der Preisliste {0}: {1}.
+The quantity of labels must be at least 1 in every row.,Die Anzahl der Etiketten muss in jeder Zeile mindestens 1 sein.
+One document prints at most {0} labels.,Ein Dokument druckt höchstens {0} Etiketten.
+Labels cannot be made from {0}.,Aus {0} können keine Etiketten erstellt werden.
+There is nothing to print a label for.,Es gibt keine Artikel für den Etikettendruck.
+Selling prices,Verkaufspreise
+Selling prices changed: {0}.,Geänderte Verkaufspreise: {0}.
+Selling prices were not changed,Verkaufspreise wurden nicht geändert
+"These items also have a price for another unit or from a later date, it was not changed: {0}.","Diese Artikel haben auch einen Preis für eine andere Einheit oder ab einem späteren Datum, er wurde nicht geändert: {0}."
+The price was not changed:,Der Preis wurde nicht geändert:
+There is no default price list in Selling Settings.,In den Vertriebseinstellungen fehlt die Standardpreisliste.
+Price List {0} is disabled.,Die Preisliste {0} ist deaktiviert.
+The currency of Price List {0} is not the currency of the company.,Die Währung der Preisliste {0} ist nicht die Währung des Unternehmens.
