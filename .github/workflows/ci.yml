@@ -83,6 +83,8 @@ jobs:
           bench get-app --skip-assets foss_price_tags "$GITHUB_WORKSPACE"
           bench --site test_site install-app foss_price_tags
           ./env/bin/pip install pytest==9.2.0
+          # no built assets here: with an empty map the print page links the bundles by their source names
+          mkdir -p sites/assets && echo '{}' > sites/assets/assets.json
       - name: Integration tests
         # Frappe finds its log folder from the working directory: run from the bench's `sites` folder.
         working-directory: /home/runner/frappe-bench/sites
