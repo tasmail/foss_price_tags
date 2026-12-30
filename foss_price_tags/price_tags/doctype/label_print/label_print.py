@@ -31,7 +31,8 @@ class LabelPrint(Document):
 
 	def before_print(self, settings=None):
 		"""The labels for the print formats, one entry per label. The price is read now and never stored, so a document
-		opened again prints today's price."""
+		opened again prints today's price. The preview sends an unsaved document here: it is checked like a saved one."""
+		self.validate()
 		prices = consumer_prices(self.selling_price_list, [row.item_code for row in self.items], self.company)
 		currency = frappe.db.get_value("Price List", self.selling_price_list, "currency")
 		precision = rate_precision(currency)

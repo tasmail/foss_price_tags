@@ -16,18 +16,25 @@ The field **Prices are stored** of a Price List decides what the app may do with
 Sales from a list "With VAT" need a tax template with "Is this Tax included in Basic Rate" ticked; the app does not check
 the template of each sale. A seller who does not pay VAT chooses "With VAT".
 
-**The VAT of an item** ("Without VAT" only) is found as on a sale:
+**The VAT of an item** ("Without VAT" only) is what a sale of one piece to a buyer without special conditions adds: the rates of
+the company's default Sales Taxes and Charges Template, each replaced by the rate that the Item Tax Template of the item (its
+own, else that of its Item Group or the nearest parent group) gives for the same account. Each tax is rounded on its own, as on an
+invoice.
 
-1. The Item Tax Template that ERPNext picks for the item today: the item's own, else that of its Item Group or of the
-   nearest parent group (of the company of the document, enabled, valid today, without a tax category).
-2. The company's default Sales Taxes and Charges Template, when there is one: its rates on the net total, each replaced by
-   the rate of the item's template for the same account.
-3. Without a default sales template, the item's template alone, when all its rows have one rate.
+Where a sale could charge anything else, **nothing of the document is printed** and the items are named:
 
-It is **not known**, and then nothing of the document is printed and the items are named, when there is neither an Item Tax
-Template nor a default sales template; when there is no default sales template and the item's template has several rates; and
-when the default sales template has a tax that is included in the rate or is not a percent of the net total. The tax category
-of a customer, Tax Rules and the tax template of a POS Profile are not looked at: a tag has no customer.
+- the company has no default sales template, or it has a tax that is included in the rate or is not a percent of the net total;
+- the item's template names an account that the sales template lacks, with a rate, while "Automatically add Taxes and Charges from
+  Item Tax Template" is on in Accounts Settings (the sales form then adds that tax too, other sales do not);
+- the item's template depends on the price of the item (minimum and maximum net rate);
+- a Tax Rule for every customer, or an enabled POS Profile with this price list or without one, has another sales template, or the
+  POS Profile has a tax category.
+
+A price list "Without VAT" in another currency than the company's is refused too.
+
+A tag knows no buyer: taxes and prices of particular customers (a Tax Rule, a tax category, a customer's price) and discounts of
+Pricing Rules are not on it. The rule holds for sales made in the sales forms of ERPNext and in a POS: taxes changed by hand, and
+taxes that another program or connector sets, or leaves out, in the sales it makes, are its own.
 
 ## Markup
 
@@ -37,7 +44,7 @@ of a customer, Tax Rules and the tax template of a POS Profile are not looked at
   stock unit, in the company currency, with the charges that belong to the valuation.
 - The price that a sale without a customer reads today is changed, or made when there is none. Prices of a customer, a batch
   or a packing unit, prices with an end date, and older ones stay. Prices for another unit (Box) and from a later date stay
-  too, and the message names their items.
+  too, and the message names their items. While a price with an end date is the newer one, a sale and a tag still read it.
 - Returns, internal transfers, free rows and rows with a zero rate change nothing.
 - The price goes down as well as up. With several rows of an item the last one wins. Cancelling a receipt does not bring the
   old price back.

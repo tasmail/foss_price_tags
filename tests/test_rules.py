@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from foss_price_tags.rules import split_prices, vat_percent
+from foss_price_tags.rules import split_prices, vat_rates
 
 TODAY = date(2026, 12, 30)
 
@@ -56,24 +56,31 @@ def tax(account="VAT", rate=20, charge_type="On Net Total", included=0):
 	)
 
 
-def test_with_a_default_sales_template_the_item_replaces_its_rate():
-	assert vat_percent([tax()], None) == 20
-	assert vat_percent([tax()], {"VAT": 7}) == 7
-	assert vat_percent([tax()], {"VAT": 0}) == 0
-	assert vat_percent([tax()], {"VAT": "N/A"}) == 0
-	assert vat_percent([tax()], {"Input VAT": 7}) == 20  # an account the sale does not have
-	assert vat_percent([tax(), tax("Levy", 5)], {"VAT": 7}) == 12
+def rates(sales_taxes, item_taxes, adds_item_taxes=1):
+	return vat_rates(sales_taxes, item_taxes, adds_item_taxes)
 
 
-def test_a_default_template_that_is_not_a_percent_on_top_says_nothing():
-	assert vat_percent([tax(included=1)], {"VAT": 20}) is None
-	assert vat_percent([tax(), tax("Freight", 0, "Actual")], {"VAT": 20}) is None
+def test_the_item_replaces_the_rate_of_the_sales_template():
+	assert rates([tax()], None) == [20]
+	assert rates([tax()], {"VAT": 7}) == [7]
+	assert rates([tax()], {"VAT": 0}) == [0]
+	assert rates([tax()], {"VAT": "N/A"}) == [0]
+	assert rates([tax(), tax("Levy", 5)], {"VAT": 7}) == [7, 5]
 
 
-def test_without_a_default_template_the_item_needs_one_rate():
-	assert vat_percent([], {"VAT": 20}) == 20
-	assert vat_percent([], {"VAT": 20, "Input VAT": 20}) == 20
-	assert vat_percent([], {"VAT": 0}) == 0
-	assert vat_percent([], {"VAT": 20, "Reduced": 7}) is None
-	assert vat_percent([], {}) is None
-	assert vat_percent([], None) is None
+def test_an_account_the_sales_template_lacks_makes_the_vat_uncertain():
+	assert rates([tax()], {"VAT7": 7}) is None
+	assert rates([tax()], {"VAT": 7, "Input VAT": 7}) is None
+	assert rates([tax()], {"VAT": 7, "Input VAT": 0, "Other": "N/A"}) == [7]
+	# no sale adds a row for it when the setting is off
+	assert rates([tax()], {"VAT7": 7}, adds_item_taxes=0) == [20]
+
+
+def test_a_sales_template_that_is_not_a_percent_on_top_says_nothing():
+	assert rates([tax(included=1)], {"VAT": 20}) is None
+	assert rates([tax(), tax("Freight", 0, "Actual")], {"VAT": 20}) is None
+
+
+def test_without_a_sales_template_the_vat_is_uncertain():
+	assert rates([], {"VAT": 20}) is None
+	assert rates([], None) is None

@@ -9,6 +9,7 @@ from frappe.utils import add_days, today
 from foss_price_tags.labels import make_label_print
 from foss_price_tags.price_tags.doctype.label_print.label_print import MAX_LABELS, barcode_format
 from tests.integration.conftest import (
+	ABBR,
 	COMPANY,
 	EAN,
 	GROUP,
@@ -133,26 +134,21 @@ def test_without_vat_the_item_then_its_group_give_the_rate():
 	item_price(100)
 	item_price(100, OTHER)
 	set_mode("Without VAT")
+	default_sales_template(vat)
 	give_tax("Item Group", "All Item Groups", item_tax_template(7, vat))
 	give_tax("Item", ITEM, item_tax_template(0, vat))
 	doc = label_print(**{ITEM: 1, OTHER: 1})
 	assert "100.00" in price_of(doc) and "107.00" in price_of(doc, OTHER)
-	default_sales_template(vat)
-	assert "100.00" in price_of(doc) and "107.00" in price_of(doc, OTHER)
 
 
-def test_the_tag_equals_the_total_of_an_invoice_with_the_default_template():
-	vat = account()
-	item_price(100)
-	set_mode("Without VAT")
-	default_sales_template(vat)
-	give_tax("Item Group", GROUP, item_tax_template(7, vat))
+def invoice_total():
+	"""The total of a sale of one piece with the default taxes, which the sales form sets for the company."""
 	customer = frappe.get_doc(
 		{"doctype": "Customer", "customer_name": "PT Test Buyer", "customer_type": "Individual"}
 	).insert()
-	invoice = frappe.get_doc(
+	invoice = frappe.new_doc("Sales Invoice")
+	invoice.update(
 		{
-			"doctype": "Sales Invoice",
 			"company": COMPANY,
 			"customer": customer.name,
 			"currency": "UAH",
@@ -161,21 +157,166 @@ def test_the_tag_equals_the_total_of_an_invoice_with_the_default_template():
 		}
 	)
 	invoice.set_missing_values()
+	invoice.set_other_charges()
 	invoice.insert()
-	assert invoice.grand_total == 107
-	assert "107.00" in price_of(label_print())
+	assert invoice.taxes
+	return invoice.grand_total
+
+
+# 0.33 with 7% and 7%: 0.02 + 0.02, not 0.05
+@pytest.mark.parametrize("price", [100, 99.99, 0.33, 1234.57])
+@pytest.mark.parametrize("item_rate", [None, 0, 7])
+@pytest.mark.parametrize("levy", [None, 7])
+def test_the_tag_equals_the_total_of_an_invoice(price, item_rate, levy):
+	vat = account()
+	item_price(price)
+	set_mode("Without VAT")
+	template = frappe.get_doc("Sales Taxes and Charges Template", default_sales_template(vat))
+	if levy:
+		template.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": account("PT Levy"),
+				"description": "Levy",
+				"rate": levy,
+			},
+		)
+		template.save()
+	if item_rate is not None:
+		give_tax("Item Group", GROUP, item_tax_template(item_rate, vat))
+	assert price_of(label_print()) == frappe.utils.fmt_money(invoice_total(), 2, "UAH")
+
+
+def assert_uncertain(doc):
+	with pytest.raises(
+		frappe.ValidationError, match=f"not certain what VAT a sale of these items adds: {ITEM}"
+	):
+		doc.before_print()
 
 
 @pytest.mark.parametrize("print_format", [TAG, LABEL])
-def test_without_vat_and_without_a_known_rate_nothing_is_printed(print_format):
+def test_nothing_is_printed_without_a_default_sales_template(print_format):
 	item_price(100)
 	set_mode("Without VAT")
-	doc = label_print()
-	with pytest.raises(frappe.ValidationError, match=f"VAT of these items is not known: {ITEM}"):
-		html(doc, print_format)
+	give_tax("Item", ITEM, item_tax_template(20, account()))
+	with pytest.raises(
+		frappe.ValidationError, match=f"not certain what VAT a sale of these items adds: {ITEM}"
+	):
+		html(label_print(), print_format)
+
+
+def test_nothing_is_printed_when_the_tax_is_included_in_the_rate():
+	item_price(100)
+	set_mode("Without VAT")
 	default_sales_template(account(), included_in_print_rate=1)
-	with pytest.raises(frappe.ValidationError, match="VAT of these items is not known"):
-		html(doc, print_format)
+	assert_uncertain(label_print())
+
+
+def test_an_item_tax_on_another_account_is_uncertain_while_the_sales_form_adds_it():
+	item_price(100)
+	set_mode("Without VAT")
+	default_sales_template(account())
+	give_tax("Item", ITEM, item_tax_template(7, account("PT VAT 7")))
+	doc = label_print()
+	frappe.db.set_single_value("Accounts Settings", "add_taxes_from_item_tax_template", 1)
+	assert_uncertain(doc)
+	frappe.db.set_single_value("Accounts Settings", "add_taxes_from_item_tax_template", 0)
+	frappe.db.set_default("add_taxes_from_item_tax_template", 0)
+	assert "120.00" in price_of(doc)
+	frappe.db.set_default("add_taxes_from_item_tax_template", 1)
+	assert_uncertain(doc)
+
+
+def test_an_item_tax_that_depends_on_the_price_is_uncertain():
+	vat = account()
+	item_price(100)
+	set_mode("Without VAT")
+	default_sales_template(vat)
+	item = frappe.get_doc("Item", ITEM)
+	item.append(
+		"taxes",
+		{"item_tax_template": item_tax_template(7, vat), "minimum_net_rate": 50, "maximum_net_rate": 500},
+	)
+	item.save()
+	assert_uncertain(label_print())
+
+
+def test_a_tax_rule_for_every_customer_with_another_template_is_uncertain():
+	vat = account()
+	item_price(100)
+	set_mode("Without VAT")
+	default = default_sales_template(vat)
+	doc = label_print()
+	other = frappe.copy_doc(frappe.get_doc("Sales Taxes and Charges Template", default))
+	other.update({"title": "PT Test Other", "is_default": 0})
+	other.insert()
+	rule = frappe.get_doc(
+		{"doctype": "Tax Rule", "tax_type": "Sales", "company": COMPANY, "sales_tax_template": default}
+	).insert()
+	assert "120.00" in price_of(doc)
+	rule.db_set("sales_tax_template", other.name)
+	assert_uncertain(doc)
+
+
+@pytest.mark.parametrize("price_list", [PRICE_LIST, None])
+def test_a_pos_profile_must_charge_the_same_taxes(price_list):
+	item_price(100)
+	set_mode("Without VAT")
+	default = default_sales_template(account())
+	doc = label_print()
+	profile = frappe.get_doc(
+		{
+			"doctype": "POS Profile",
+			"__newname": "PT Test POS",
+			"company": COMPANY,
+			"currency": "UAH",
+			"warehouse": f"Stores - {ABBR}",
+			"taxes_and_charges": default,
+		}
+	)
+	profile.flags.ignore_validate = profile.flags.ignore_mandatory = True
+	profile.insert()
+	profile.db_set("selling_price_list", price_list)  # insert fills an empty one from the defaults
+	assert "120.00" in price_of(doc)
+	profile.db_set("taxes_and_charges", None)
+	assert_uncertain(doc)
+	profile.db_set({"taxes_and_charges": default, "tax_category": "PT Test"})
+	assert_uncertain(doc)
+	profile.db_set("disabled", 1)
+	assert "120.00" in price_of(doc)
+
+
+def test_without_vat_a_price_list_in_another_currency_is_refused():
+	item_price(100)
+	set_mode("Without VAT")
+	default_sales_template(account())
+	frappe.db.set_value("Price List", PRICE_LIST, "currency", "USD")
+	with pytest.raises(frappe.ValidationError, match="not the currency of the company"):
+		label_print().before_print()
+
+
+def test_an_unsaved_document_is_checked_before_it_is_printed():
+	from frappe.www.printview import get_html_and_style
+
+	def preview(**values):
+		doc = {
+			"doctype": "Label Print",
+			"name": "new-label-print-1",
+			"company": COMPANY,
+			"selling_price_list": PRICE_LIST,
+			"items": [{"doctype": "Label Print Item", "item_code": ITEM, "item_name": "Forged", "qty": 1}],
+			**values,
+		}
+		return get_html_and_style(frappe.as_json(doc), print_format=LABEL)["html"]
+
+	item_price(100)
+	assert "100.00" in preview() and "Forged" not in preview()
+	with pytest.raises(frappe.ValidationError, match="at most 2000"):
+		preview(items=[{"doctype": "Label Print Item", "item_code": ITEM, "qty": MAX_LABELS + 1}])
+	frappe.db.set_value("Price List", PRICE_LIST, "selling", 0)
+	with pytest.raises(frappe.ValidationError, match="selling price list"):
+		preview()
 
 
 def test_the_kind_of_barcode():

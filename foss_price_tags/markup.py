@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import escape_html, flt, getdate, strip_html
 
-from foss_price_tags.prices import names, not_set_message, rate_precision
+from foss_price_tags.prices import names, not_set_message, other_currency_message, rate_precision
 from foss_price_tags.rules import split_prices
 
 
@@ -56,9 +56,7 @@ def price_list_problem(price_list, company):
 	if not enabled:
 		return _("Price List {0} is disabled.").format(escape_html(price_list))
 	if currency != frappe.get_cached_value("Company", company, "default_currency"):
-		return _("The currency of Price List {0} is not the currency of the company.").format(
-			escape_html(price_list)
-		)
+		return other_currency_message(price_list)
 	if not mode:
 		return not_set_message(price_list)
 

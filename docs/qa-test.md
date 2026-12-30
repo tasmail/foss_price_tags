@@ -20,10 +20,13 @@ For a person with administrator access to a **test site** (never production) wit
 
 ## 3. Prices without VAT
 
-1. Choose "Without VAT" in the price list. For an item without an Item Tax Template and a company without a default Sales Taxes and
-   Charges Template: nothing is printed, the message names the item.
-2. Give the item (or its group) an Item Tax Template with 20%: a price of 100 is printed as 120. With 7%: 107.
-3. Compare with a Sales Invoice for the same item: its total is the price on the tag.
+1. Choose "Without VAT" in the price list while the company has no default Sales Taxes and Charges Template: nothing is printed, the
+   message names the items.
+2. Make a sales template with 20% on the net total the default one: a price of 100 is printed as 120. Give the item (or its group) an
+   Item Tax Template with 7% on the same tax account: 107.
+3. Compare with a new Sales Invoice for one piece of the same item: its total is the price on the tag.
+4. Give the item an Item Tax Template on another tax account: nothing is printed (with "Automatically add Taxes and Charges from Item
+   Tax Template" on in Accounts Settings). The same for a POS Profile of this price list without the sales template.
 
 ## 4. The printer (needs a real label printer and a scanner)
 
